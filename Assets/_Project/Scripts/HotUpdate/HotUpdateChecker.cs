@@ -83,51 +83,105 @@ namespace Luo2.HotUpdate
             StartCoroutine(Check());
         }
 
+        /// Direct URL first, then domestic mirror prefixes
+        /// (config.downloadMirrorPrefixes). Mirrors only proxy
+        /// github.com download URLs, so other hosts stay direct.
+        string[] Candidates(string url)
+        {
+            if (string.IsNullOrEmpty(url)
+                || !url.StartsWith("https://github.com/", StringComparison.Ordinal)
+                || config.downloadMirrorPrefixes == null
+                || config.downloadMirrorPrefixes.Length == 0)
+                return new[] { url };
+            var list = new System.Collections.Generic.List<string> { url };
+            foreach (var prefix in config.downloadMirrorPrefixes)
+                if (!string.IsNullOrEmpty(prefix)) list.Add(prefix + url);
+            return list.ToArray();
+        }
+
+        string LatestAssetUrl(string assetName) =>
+            $"https://github.com/{config.githubOwner}/{config.githubRepo}" +
+            $"/releases/latest/download/{assetName}";
+
+        /// GET the first candidate URL that succeeds; done(null) if
+        /// every route fails (offline / blocked / repo not public).
+        IEnumerator Fetch(string[] urls, int timeoutSeconds,
+            Action<byte[]> done, Action<float> progress = null)
+        {
+            foreach (var url in urls)
+            {
+                using (var req = UnityWebRequest.Get(url))
+                {
+                    req.timeout = timeoutSeconds;
+                    req.SetRequestHeader("User-Agent", "Luo2-HotUpdate");
+                    var op = req.SendWebRequest();
+                    while (!op.isDone)
+                    {
+                        progress?.Invoke(req.downloadProgress);
+                        yield return null;
+                    }
+                    if (req.result == UnityWebRequest.Result.Success)
+                    {
+                        done(req.downloadHandler.data);
+                        yield break;
+                    }
+                    Debug.Log("[HotUpdate] fetch failed " + url + ": " + req.error);
+                }
+            }
+            done(null);
+        }
+
         IEnumerator Check()
         {
             OnState?.Invoke("checking", 0f, 0f);
+            int timeout = Mathf.CeilToInt(config.catalogTimeoutSeconds);
+
+            // 1) Preferred: GitHub API (also finds the APK asset).
             ReleaseInfo release = null;
-            using (var req = UnityWebRequest.Get(config.LatestReleaseApiUrl))
+            byte[] releaseBytes = null;
+            yield return Fetch(new[] { config.LatestReleaseApiUrl }, timeout,
+                b => releaseBytes = b);
+            if (releaseBytes != null)
             {
-                req.timeout = Mathf.CeilToInt(config.catalogTimeoutSeconds);
-                req.SetRequestHeader("Accept", "application/vnd.github+json");
-                req.SetRequestHeader("User-Agent", "Luo2-HotUpdate");
-                yield return req.SendWebRequest();
-                if (req.result != UnityWebRequest.Result.Success)
+                try
                 {
-                    // Offline / GitHub unreachable / repo not public.
-                    Debug.Log("[HotUpdate] check skipped: " + req.error);
-                    OnState?.Invoke("offline-local", 1f, 0f);
-                    OnReady?.Invoke(true);
-                    yield break;
+                    release = JsonUtility.FromJson<ReleaseInfo>(
+                        System.Text.Encoding.UTF8.GetString(releaseBytes));
                 }
-                try { release = JsonUtility.FromJson<ReleaseInfo>(req.downloadHandler.text); }
-                catch (Exception e) { Debug.LogWarning("[HotUpdate] bad release json: " + e.Message); }
-            }
-            if (release == null || release.assets == null)
-            {
-                OnReady?.Invoke(true);
-                yield break;
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[HotUpdate] bad release json: " + e.Message);
+                }
             }
 
             string manifestUrl = null;
-            foreach (var a in release.assets)
+            if (release != null && release.assets != null)
             {
-                if (a.name == "hotupdate.json") manifestUrl = a.browser_download_url;
-                else if (a.name == "hotupdate.zip") _zipUrl = a.browser_download_url;
-                else if (a.name != null && a.name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
-                    _apkUrl = a.browser_download_url;
+                foreach (var a in release.assets)
+                {
+                    if (a.name == "hotupdate.json") manifestUrl = a.browser_download_url;
+                    else if (a.name == "hotupdate.zip") _zipUrl = a.browser_download_url;
+                    else if (a.name != null && a.name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
+                        _apkUrl = a.browser_download_url;
+                }
+                // Newer app version => code changed => full APK update.
+                string tag = (release.tag_name ?? "").TrimStart('v', 'V');
+                if (_apkUrl != null && IsNewerVersion(tag, Application.version))
+                {
+                    _prompt = Prompt.Apk;
+                    _status = tag;
+                    OnState?.Invoke("needs-new-binary", 1f, 0f);
+                    OnReady?.Invoke(true);
+                    yield break;
+                }
             }
-
-            // Newer app version => code changed => full APK update.
-            string tag = (release.tag_name ?? "").TrimStart('v', 'V');
-            if (_apkUrl != null && IsNewerVersion(tag, Application.version))
+            else
             {
-                _prompt = Prompt.Apk;
-                _status = tag;
-                OnState?.Invoke("needs-new-binary", 1f, 0f);
-                OnReady?.Invoke(true);
-                yield break;
+                // 2) Fallback (domestic networks where api.github.com
+                // is unreachable): the well-known latest-download
+                // URLs, retried through the mirror prefixes.
+                manifestUrl = LatestAssetUrl("hotupdate.json");
+                _zipUrl = LatestAssetUrl("hotupdate.zip");
             }
 
             if (manifestUrl == null || _zipUrl == null)
@@ -137,18 +191,23 @@ namespace Luo2.HotUpdate
                 yield break;
             }
 
-            using (var req = UnityWebRequest.Get(manifestUrl))
+            byte[] manifestBytes = null;
+            yield return Fetch(Candidates(manifestUrl), timeout,
+                b => manifestBytes = b);
+            if (manifestBytes == null)
             {
-                req.timeout = Mathf.CeilToInt(config.catalogTimeoutSeconds);
-                yield return req.SendWebRequest();
-                if (req.result != UnityWebRequest.Result.Success)
-                {
-                    OnState?.Invoke("offline-local", 1f, 0f);
-                    OnReady?.Invoke(true);
-                    yield break;
-                }
-                try { _manifest = JsonUtility.FromJson<Manifest>(req.downloadHandler.text); }
-                catch (Exception e) { Debug.LogWarning("[HotUpdate] bad manifest: " + e.Message); }
+                OnState?.Invoke("offline-local", 1f, 0f);
+                OnReady?.Invoke(true);
+                yield break;
+            }
+            try
+            {
+                _manifest = JsonUtility.FromJson<Manifest>(
+                    System.Text.Encoding.UTF8.GetString(manifestBytes));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[HotUpdate] bad manifest: " + e.Message);
             }
 
             int installed = Mathf.Max(config.builtInContentVersion,
@@ -172,23 +231,18 @@ namespace Luo2.HotUpdate
             _prompt = Prompt.None;
             OnState?.Invoke("downloading", 0f, _manifest.zipSize / (1024f * 1024f));
             byte[] zip = null;
-            using (var req = UnityWebRequest.Get(_zipUrl))
-            {
-                req.timeout = 120;
-                var op = req.SendWebRequest();
-                while (!op.isDone)
+            yield return Fetch(Candidates(_zipUrl), 120,
+                b => zip = b,
+                p =>
                 {
-                    _progress = req.downloadProgress;
+                    _progress = p;
                     OnState?.Invoke("downloading", _progress,
                         _manifest.zipSize / (1024f * 1024f));
-                    yield return null;
-                }
-                if (req.result != UnityWebRequest.Result.Success)
-                {
-                    Fail("download failed: " + req.error);
-                    yield break;
-                }
-                zip = req.downloadHandler.data;
+                });
+            if (zip == null)
+            {
+                Fail("download failed on direct and mirror routes");
+                yield break;
             }
 
             if (!string.IsNullOrEmpty(_manifest.zipSha256)
@@ -297,7 +351,12 @@ namespace Luo2.HotUpdate
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Download APK / 下载安装包", GUILayout.Height(44)))
                 {
-                    Application.OpenURL(_apkUrl ?? config.LatestReleasePageUrl);
+                    // Prefer a mirror route: direct github.com is
+                    // the slow/blocked path for domestic players.
+                    var apkCandidates = Candidates(_apkUrl);
+                    Application.OpenURL(apkCandidates.Length > 1
+                        ? apkCandidates[1]
+                        : _apkUrl ?? config.LatestReleasePageUrl);
                     _prompt = Prompt.None;
                 }
                 if (GUILayout.Button("Later / 以后再说", GUILayout.Height(44)))

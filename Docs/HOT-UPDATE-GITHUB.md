@@ -38,6 +38,14 @@
   通过 `HotUpdateContent` 读取才会生效。
 - 国内访问 GitHub 可能慢或要 VPN：检查 8 秒超时，失败就玩
   内置版，绝不卡启动；下载前先显示大小，玩家点了才下。
+  下载自动走镜像兜底：直连失败后依次重试
+  `ghfast.top`、`github.moeyy.xyz` 前缀镜像（清单、内容包、
+  APK 都走）；连 GitHub API 都连不上时，改用
+  `releases/latest/download/hotupdate.json` 固定地址经镜像拿清单。
+  注意：清华 TUNA 镜像（mirrors.tuna.tsinghua.edu.cn）只镜像
+  Linux/PyPI/npm 等软件包，不代理任意 GitHub 仓库的 Release，
+  所以没法拿它给本仓库加速；镜像前缀在 `HotUpdateConfig`
+  的 `downloadMirrorPrefixes` 里可增删。
 - 仓库地址写死在 `HotUpdateConfig` 里并随包发布，发布后改
   仓库名会让已装的游戏找不到更新，改名前先想清楚。
 

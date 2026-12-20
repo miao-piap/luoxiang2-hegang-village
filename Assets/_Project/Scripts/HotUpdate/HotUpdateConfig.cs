@@ -45,6 +45,21 @@ namespace Luo2.HotUpdate
                  "pack only replaces it when strictly newer.")]
         public int builtInContentVersion = 1;
 
+        [Header("Domestic download mirrors (fallback)")]
+        [Tooltip("GitHub is slow or unreachable for many domestic " +
+                 "players, so downloads retry through these mirror " +
+                 "prefixes (mirror prefix + original github.com URL). " +
+                 "Note: Tsinghua TUNA (mirrors.tuna.tsinghua.edu.cn) " +
+                 "mirrors Linux/PyPI/npm packages, not arbitrary " +
+                 "GitHub releases, so it cannot serve this repo; " +
+                 "these GitHub download mirrors can. Add/remove " +
+                 "prefixes here without touching checker code.")]
+        public string[] downloadMirrorPrefixes =
+        {
+            "https://ghfast.top/",
+            "https://github.moeyy.xyz/",
+        };
+
         /// GitHub API endpoint for the newest release.
         public string LatestReleaseApiUrl =>
             $"https://api.github.com/repos/{githubOwner}/{githubRepo}/releases/latest";
