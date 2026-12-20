@@ -1,0 +1,155 @@
+{
+ "note": "Humanoid bone landmarks for procedural rig / Avatar mapping. Face +Z, feet y=0.",
+ "bones": [
+  "Hips",
+  "Spine",
+  "Chest",
+  "Neck",
+  "Head",
+  "LeftShoulder",
+  "LeftUpperArm",
+  "LeftLowerArm",
+  "LeftHand",
+  "RightShoulder",
+  "RightUpperArm",
+  "RightLowerArm",
+  "RightHand",
+  "LeftUpperLeg",
+  "LeftLowerLeg",
+  "LeftFoot",
+  "RightUpperLeg",
+  "RightLowerLeg",
+  "RightFoot"
+ ],
+ "luoxiang": {
+  "height": 1.92,
+  "hips": [
+   0,
+   1.0,
+   0
+  ],
+  "chest": [
+   0,
+   1.45,
+   0
+  ],
+  "head": [
+   0,
+   1.78,
+   0
+  ],
+  "handL": [
+   -0.62,
+   0.82,
+   0.14
+  ],
+  "handR": [
+   0.62,
+   0.82,
+   0.14
+  ],
+  "footL": [
+   -0.21,
+   0.05,
+   0.04
+  ],
+  "footR": [
+   0.21,
+   0.05,
+   0.04
+  ]
+ },
+ "xiaweisong": {
+  "height": 1.42,
+  "hips": [
+   0,
+   0.75,
+   0
+  ],
+  "chest": [
+   0,
+   1.1,
+   0
+  ],
+  "head": [
+   0,
+   1.36,
+   0
+  ],
+  "handL": [
+   -0.46,
+   0.62,
+   0.1
+  ],
+  "handR": [
+   0.46,
+   0.62,
+   0.1
+  ],
+  "footL": [
+   -0.16,
+   0.04,
+   0.03
+  ],
+  "footR": [
+   0.16,
+   0.04,
+   0.03
+  ]
+ },
+ "villager": {
+  "height": 1.78,
+  "hips": [
+   0,
+   0.94,
+   0
+  ],
+  "chest": [
+   0,
+   1.4,
+   0
+  ],
+  "head": [
+   0,
+   1.72,
+   0
+  ],
+  "handL": [
+   -0.58,
+   0.78,
+   0.13
+  ],
+  "handR": [
+   0.58,
+   0.78,
+   0.13
+  ],
+  "footL": [
+   -0.2,
+   0.05,
+   0.04
+  ],
+  "footR": [
+   0.2,
+   0.05,
+   0.04
+  ]
+ },
+ "animation_states": [
+  "Idle",
+  "Walk",
+  "Run",
+  "Attack1",
+  "Attack2",
+  "Attack3",
+  "Hurt",
+  "Dead"
+ ],
+ "animator_params": {
+  "Speed": "Float",
+  "Attack": "Trigger",
+  "Hurt": "Trigger",
+  "Dead": "Bool",
+  "Grounded": "Bool"
+ }
+}
