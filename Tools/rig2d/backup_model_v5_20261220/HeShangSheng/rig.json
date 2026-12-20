@@ -1,0 +1,473 @@
+{
+ "character": "HeShangSheng",
+ "source": "heshangsheng_src512.png",
+ "canvas": [
+  512,
+  512
+ ],
+ "heightPx": 412,
+ "ppu": 256,
+ "parts": {
+  "legFarThigh": {
+   "file": "legFarThigh.png",
+   "pivot": [
+    278,
+    322
+   ],
+   "bbox": [
+    238,
+    294,
+    304,
+    440
+   ],
+   "order": 10,
+   "parent": "hips",
+   "pivotInCrop": [
+    40,
+    28
+   ],
+   "size": [
+    66,
+    146
+   ]
+  },
+  "legFarShin": {
+   "file": "legFarShin.png",
+   "pivot": [
+    278,
+    422
+   ],
+   "bbox": [
+    238,
+    399,
+    305,
+    495
+   ],
+   "order": 11,
+   "parent": "legFarThigh",
+   "pivotInCrop": [
+    40,
+    23
+   ],
+   "size": [
+    67,
+    96
+   ]
+  },
+  "shoeFar": {
+   "file": "shoeFar.png",
+   "pivot": [
+    278,
+    472
+   ],
+   "bbox": [
+    236,
+    449,
+    310,
+    503
+   ],
+   "order": 12,
+   "parent": "legFarShin",
+   "pivotInCrop": [
+    42,
+    23
+   ],
+   "size": [
+    74,
+    54
+   ]
+  },
+  "armFarUpper": {
+   "file": "armFarUpper.png",
+   "pivot": [
+    300,
+    212
+   ],
+   "bbox": [
+    270,
+    188,
+    312,
+    303
+   ],
+   "order": 13,
+   "parent": "torso",
+   "pivotInCrop": [
+    30,
+    24
+   ],
+   "size": [
+    42,
+    115
+   ]
+  },
+  "armFarFore": {
+   "file": "armFarFore.png",
+   "pivot": [
+    306,
+    288
+   ],
+   "bbox": [
+    280,
+    268,
+    319,
+    346
+   ],
+   "order": 14,
+   "parent": "armFarUpper",
+   "pivotInCrop": [
+    26,
+    20
+   ],
+   "size": [
+    39,
+    78
+   ]
+  },
+  "handFar": {
+   "file": "handFar.png",
+   "pivot": [
+    305,
+    292
+   ],
+   "bbox": [
+    288,
+    272,
+    319,
+    334
+   ],
+   "order": 15,
+   "parent": "armFarFore",
+   "pivotInCrop": [
+    17,
+    20
+   ],
+   "size": [
+    31,
+    62
+   ]
+  },
+  "legNearThigh": {
+   "file": "legNearThigh.png",
+   "pivot": [
+    250,
+    320
+   ],
+   "bbox": [
+    198,
+    291,
+    299,
+    433
+   ],
+   "order": 20,
+   "parent": "hips",
+   "pivotInCrop": [
+    52,
+    29
+   ],
+   "size": [
+    101,
+    142
+   ]
+  },
+  "legNearShin": {
+   "file": "legNearShin.png",
+   "pivot": [
+    248,
+    420
+   ],
+   "bbox": [
+    200,
+    398,
+    289,
+    489
+   ],
+   "order": 21,
+   "parent": "legNearThigh",
+   "pivotInCrop": [
+    48,
+    22
+   ],
+   "size": [
+    89,
+    91
+   ]
+  },
+  "shoeNear": {
+   "file": "shoeNear.png",
+   "pivot": [
+    238,
+    482
+   ],
+   "bbox": [
+    191,
+    456,
+    287,
+    512
+   ],
+   "order": 22,
+   "parent": "legNearShin",
+   "pivotInCrop": [
+    47,
+    26
+   ],
+   "size": [
+    96,
+    56
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    262,
+    318
+   ],
+   "bbox": [
+    197,
+    172,
+    312,
+    337
+   ],
+   "order": 30,
+   "parent": "hips",
+   "pivotInCrop": [
+    65,
+    146
+   ],
+   "size": [
+    115,
+    165
+   ]
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    266,
+    184
+   ],
+   "bbox": [
+    191,
+    97,
+    325,
+    207
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    75,
+    87
+   ],
+   "size": [
+    134,
+    110
+   ]
+  },
+  "armNearUpper": {
+   "file": "armNearUpper.png",
+   "pivot": [
+    232,
+    206
+   ],
+   "bbox": [
+    200,
+    178,
+    277,
+    309
+   ],
+   "order": 50,
+   "parent": "torso",
+   "pivotInCrop": [
+    32,
+    28
+   ],
+   "size": [
+    77,
+    131
+   ]
+  },
+  "armNearFore": {
+   "file": "armNearFore.png",
+   "pivot": [
+    226,
+    292
+   ],
+   "bbox": [
+    199,
+    272,
+    257,
+    365
+   ],
+   "order": 51,
+   "parent": "armNearUpper",
+   "pivotInCrop": [
+    27,
+    20
+   ],
+   "size": [
+    58,
+    93
+   ]
+  },
+  "handNear": {
+   "file": "handNear.png",
+   "pivot": [
+    222,
+    348
+   ],
+   "bbox": [
+    192,
+    328,
+    253,
+    403
+   ],
+   "order": 53,
+   "parent": "armNearFore",
+   "pivotInCrop": [
+    30,
+    20
+   ],
+   "size": [
+    61,
+    75
+   ]
+  },
+  "accessoryBellPendant": {
+   "file": "accessoryBellPendant.png",
+   "pivot": [
+    262,
+    202
+   ],
+   "bbox": [
+    252,
+    195,
+    296,
+    249
+   ],
+   "order": 36,
+   "parent": "torso",
+   "pivotInCrop": [
+    10,
+    7
+   ],
+   "size": [
+    44,
+    54
+   ]
+  },
+  "headSmug": {
+   "file": "headSmug.png",
+   "pivot": [
+    266,
+    184
+   ],
+   "bbox": [
+    191,
+    97,
+    325,
+    207
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    75,
+    87
+   ],
+   "size": [
+    134,
+    110
+   ]
+  },
+  "headHurt": {
+   "file": "headHurt.png",
+   "pivot": [
+    266,
+    184
+   ],
+   "bbox": [
+    191,
+    97,
+    325,
+    207
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    75,
+    87
+   ],
+   "size": [
+    134,
+    110
+   ]
+  },
+  "headDown": {
+   "file": "headDown.png",
+   "pivot": [
+    266,
+    184
+   ],
+   "bbox": [
+    191,
+    97,
+    325,
+    207
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    75,
+    87
+   ],
+   "size": [
+    134,
+    110
+   ]
+  },
+  "weapon": {
+   "file": "weapon.png",
+   "pivot": [
+    220,
+    348
+   ],
+   "bbox": [
+    174,
+    318,
+    266,
+    468
+   ],
+   "order": 52,
+   "parent": "handNear",
+   "pivotInCrop": [
+    46,
+    30
+   ],
+   "size": [
+    92,
+    150
+   ]
+  }
+ },
+ "layeredPipeline": {
+  "version": 1,
+  "neutralPose": true,
+  "sharedCanvas": [
+   512,
+   512
+  ],
+  "hiddenAreasPainted": true,
+  "weaponSeparate": true,
+  "drawOrder": "back-to-front by part order",
+  "note": "Parts extend under neighbours with rounded joint caps; far limbs shaded. Live Art2D/<Char> untouched."
+ },
+ "samplePipeline": {
+  "version": 2,
+  "farLegOffset": [
+   -14,
+   4
+  ],
+  "outlinePx": 3,
+  "dilationPx": 8,
+  "farValDrop": 0.2,
+  "farSatDrop": 0.15,
+  "contactShadow": "contact_shadow.png"
+ }
+}

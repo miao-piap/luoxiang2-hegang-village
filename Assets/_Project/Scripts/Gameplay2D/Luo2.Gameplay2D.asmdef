@@ -1,0 +1,22 @@
+{
+    "name": "Luo2.Gameplay2D",
+    "rootNamespace": "",
+    "references": [
+        "Luo2.Core",
+        "Luo2.Rig2D",
+        "Luo2.Combat.Feel",
+        "Unity.InputSystem",
+        "Unity.InputSystem.ForUI",
+        "UnityEngine.UI",
+        "Luo2.HotUpdate"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -73,7 +73,16 @@ namespace Luo2.Gameplay2D
             chainUntil = Time.time + 3f;
         }
 
-        void Start() => ApplyActive();
+        void Awake()
+        {
+            // standby hero is authored inactive in the scene so
+            // it never renders beside the active hero (editor
+            // captures / first frame); wake both, then hide the
+            // standby's renderers before the first frame draws
+            if (heroA != null) heroA.gameObject.SetActive(true);
+            if (heroB != null) heroB.gameObject.SetActive(true);
+            ApplyActive();
+        }
 
         void Update()
         {

@@ -17,8 +17,40 @@ namespace Luo2.Gameplay2D
         public float minX = 0f, maxX = 60f;
         public float minY = 1.2f, maxY = 4.5f;
 
+        // Design framing: 3.1 half-height at 16:9. Landscape only;
+        // if a phone still starts portrait (rotation lag / OS lock),
+        // widen the ortho view so the design width stays visible
+        // instead of cropping to a sliver of building facade.
+        const float DesignHalfHeight = 3.1f;
+        const float DesignHalfWidth = DesignHalfHeight * 16f / 9f;
+        Camera cam;
+        int lastW, lastH;
+
+        void Awake()
+        {
+            cam = GetComponent<Camera>();
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            if (Screen.height > Screen.width)
+                Screen.orientation = ScreenOrientation.LandscapeLeft;
+            FitFraming();
+        }
+
+        void FitFraming()
+        {
+            if (cam == null || Screen.height <= 0) return;
+            lastW = Screen.width; lastH = Screen.height;
+            float aspect = (float)Screen.width / Screen.height;
+            cam.orthographicSize = Mathf.Max(
+                DesignHalfHeight, DesignHalfWidth / aspect);
+        }
+
         void LateUpdate()
         {
+            if (Screen.width != lastW || Screen.height != lastH)
+                FitFraming();
             if (target == null) return;
             float desiredX = target.position.x +
                 (targetMotor != null ? targetMotor.Facing * lookahead : 0f);

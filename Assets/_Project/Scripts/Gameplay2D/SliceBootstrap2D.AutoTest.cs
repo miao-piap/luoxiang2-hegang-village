@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -28,6 +29,14 @@ namespace Luo2.Gameplay2D
                   && flow.StartButtonSize.y >= 130f);
             yield return new WaitForEndOfFrame();
             Shot("slice_17_main_menu");
+            // menu UPDATE button -> announcement panel
+            flow.DebugToggleUpdatePanel();
+            yield return new WaitForSecondsRealtime(1.2f);
+            Check("menu update announcement panel opens",
+                  flow.UpdatePanelOpen);
+            yield return new WaitForEndOfFrame();
+            Shot("slice_60_update_panel");
+            flow.DebugToggleUpdatePanel();
             yield return new WaitForSecondsRealtime(0.2f);
             flow.ClickStart();
             yield return new WaitForSeconds(0.6f);
@@ -188,6 +197,11 @@ namespace Luo2.Gameplay2D
             // same street as before) ----
             touch.SetForceVisible(true);
             yield return new WaitForSeconds(0.3f);
+            // GraphicRaycaster skips graphics whose depth is still
+            // -1 (canvas not yet rebuilt after SetActive); force a
+            // rebuild so the manual raycast below sees real depths,
+            // exactly as a real tap a frame later would.
+            Canvas.ForceUpdateCanvases();
             bool raycastPadHit = false;
             var atkRt = touch.AttackButtonGo != null
                 ? (RectTransform)touch.AttackButtonGo.transform : null;
@@ -225,6 +239,47 @@ namespace Luo2.Gameplay2D
                     + $" x{c0.x:F0}-{c2.x:F0} y{c0.y:F0}-{c2.y:F0}"
                     + $" screen {Screen.width}x{Screen.height}";
             }
+            // diagnostic: raycast the button centre too, so a
+            // padding miss can be told apart from raycast itself
+            string centreHitNames = "(no raycaster)";
+            if (atkRt != null && raycaster != null)
+            {
+                var corners = new Vector3[4];
+                atkRt.GetWorldCorners(corners);
+                var c0 = RectTransformUtility.WorldToScreenPoint(
+                    null, corners[0]);
+                var c2 = RectTransformUtility.WorldToScreenPoint(
+                    null, corners[2]);
+                var centrePed = new PointerEventData(
+                    EventSystem.current)
+                {
+                    position = new Vector2((c0.x + c2.x) / 2f,
+                                           (c0.y + c2.y) / 2f),
+                };
+                var centreHits = new List<RaycastResult>();
+                raycaster.Raycast(centrePed, centreHits);
+                centreHitNames = centreHits.Count == 0 ? "(none)"
+                    : string.Join(",", centreHits.ConvertAll(
+                          h => h.gameObject.name));
+                var hitArea = atkRt.Find("HitArea");
+                if (hitArea != null)
+                {
+                    var hc = new Vector3[4];
+                    ((RectTransform)hitArea).GetWorldCorners(hc);
+                    var h0 = RectTransformUtility.WorldToScreenPoint(
+                        null, hc[0]);
+                    var h2 = RectTransformUtility.WorldToScreenPoint(
+                        null, hc[2]);
+                    var hitImg = hitArea.GetComponent<Image>();
+                    centreHitNames += $" hitArea x{h0.x:F0}-{h2.x:F0}"
+                        + $" y{h0.y:F0}-{h2.y:F0}"
+                        + $" alpha={(hitImg != null ? hitImg.color.a : -1f):F3}"
+                        + $" cull={(hitImg != null && hitImg.canvasRenderer.cull)}"
+                        + $" raycastTarget={(hitImg != null && hitImg.raycastTarget)}"
+                        + $" active={hitArea.gameObject.activeInHierarchy}";
+                }
+                else centreHitNames += " hitArea=(missing)";
+            }
             // joystick zone must also receive taps (invisible
             // alpha-0 graphic: mesh-culling once ate its raycast)
             bool zoneHit = false;
@@ -241,6 +296,48 @@ namespace Luo2.Gameplay2D
                     if (h.gameObject.name == "JoystickZone")
                         zoneHit = true;
             }
+            // raycast diagnosis: centre + zone both miss every
+            // run; separate "raycaster sees no graphics" from
+            // "graphic itself rejects the point"
+            if (atkRt != null && raycaster != null)
+            {
+                var corners = new Vector3[4];
+                atkRt.GetWorldCorners(corners);
+                var c0 = RectTransformUtility.WorldToScreenPoint(
+                    null, corners[0]);
+                var c2 = RectTransformUtility.WorldToScreenPoint(
+                    null, corners[2]);
+                var centre = new Vector2((c0.x + c2.x) / 2f,
+                                         (c0.y + c2.y) / 2f);
+                var btnImg = atkRt.GetComponent<Image>();
+                var hitTf = atkRt.Find("HitArea");
+                var hitImg2 = hitTf != null
+                    ? hitTf.GetComponent<Image>() : null;
+                var cnv = atkRt.GetComponentInParent<Canvas>();
+                var esPed = new PointerEventData(EventSystem.current)
+                { position = centre };
+                var esHits = new List<RaycastResult>();
+                if (EventSystem.current != null)
+                    EventSystem.current.RaycastAll(esPed, esHits);
+                Debug.Log("[Slice] touch raycast diag"
+                    + $" btnDepth={(btnImg != null ? btnImg.depth : -99)}"
+                    + $" btnRaycast={(btnImg != null && btnImg.raycastTarget)}"
+                    + $" btnDirect={(btnImg != null && btnImg.Raycast(centre, null))}"
+                    + $" hitDepth={(hitImg2 != null ? hitImg2.depth : -99)}"
+                    + $" hitDirect={(hitImg2 != null && hitImg2.Raycast(centre, null))}"
+                    + $" rectContains={RectTransformUtility.RectangleContainsScreenPoint(atkRt, centre, null)}"
+                    + $" canvasEnabled={(cnv != null && cnv.enabled)}"
+                    + $" canvasActive={(cnv != null && cnv.gameObject.activeInHierarchy)}"
+                    + $" renderMode={(cnv != null ? cnv.renderMode.ToString() : "?")}"
+                    + $" sortingOrder={(cnv != null ? cnv.sortingOrder : -99)}"
+                    + $" overrideSorting={(cnv != null && cnv.overrideSorting)}"
+                    + $" scaleFactor={(cnv != null ? cnv.scaleFactor : -1f):F3}"
+                    + $" raycasterEnabled={raycaster.enabled}"
+                    + $" blocking={raycaster.blockingObjects}"
+                    + $" ignoreReversed={raycaster.ignoreReversedGraphics}"
+                    + $" esHits={(esHits.Count == 0 ? "(none)" : string.Join(",", esHits.ConvertAll(h => h.gameObject.name)))}"
+                    + $" eventSystem={(EventSystem.current != null)}");
+            }
             // sub-item detail: this composite failed two runs in a
             // row, so name the failing part instead of guessing
             Debug.Log("[Slice] touch detail"
@@ -250,6 +347,7 @@ namespace Luo2.Gameplay2D
                 + $" weaponBtnVisible={touch.WeaponButtonVisible}"
                 + $" swapShowsXia={touch.SwapShowsXia}"
                 + $" padHit={raycastPadHit} hits={padHitNames}"
+                + $" centreHits={centreHitNames}"
                 + $" zoneHit={zoneHit}"
                 + $" hudTouch={hud.touchMode}"
                 + $" hintsTouch={hints.touchMode}");
@@ -1315,7 +1413,16 @@ namespace Luo2.Gameplay2D
                 TeleportActive(8f);
                 Active.SetFacing(1);
                 int cleared0 = combatB.EntryProjectilesCleared;
+                int chain0 = swap.ChainCount;
+                int entry0 = combatB.EntryAttackCount;
+                Debug.Log("[Slice] Q03 xia staging"
+                    + $" qBox={(qBox == null ? "null" : qBox.gameObject.activeInHierarchy.ToString())}"
+                    + $" qBoxPos={(qBox == null ? "-" : qBox.transform.position.ToString())}"
+                    + $" chainReady={swap.ChainReady}");
                 bool qSwap2 = swap.TrySwap();         // Luo -> Xia
+                Debug.Log("[Slice] Q03 xia swap kind"
+                    + $" chainDelta={swap.ChainCount - chain0}"
+                    + $" entryDelta={combatB.EntryAttackCount - entry0}");
                 yield return new WaitForSeconds(0.4f);
                 Debug.Log($"[Slice] Q03 xia cleared="
                           + $"{combatB.EntryProjectilesCleared - cleared0}"
@@ -1350,6 +1457,7 @@ namespace Luo2.Gameplay2D
             Active.SetDownHeld(true);
             // re-queue while airborne: a buffered press must not be
             // eaten by entry-attack recovery timing
+            float slamLogAt = 0f;
             for (float t = 0; t < 1.6f && combatA.SlamCount <= slam0;
                  t += Time.deltaTime)
             {
@@ -1358,6 +1466,18 @@ namespace Luo2.Gameplay2D
                 // every frame (0.14s buffer vs slow frames)
                 entryTarget.transform.position =
                     new Vector3(4.5f, 0.1f, 0f);
+                Active.SetDownHeld(true);
+                if (t >= slamLogAt)
+                {
+                    slamLogAt = t + 0.15f;
+                    Debug.Log("[Slice] slam sample"
+                        + $" t={t:F2} grounded={Active.IsGrounded}"
+                        + $" down={Active.DownHeld}"
+                        + $" y={Active.transform.position.y:F2}"
+                        + $" vy={Active.GetComponent<Rigidbody2D>().linearVelocity.y:F1}"
+                        + $" attacking={combatA.IsAttacking}"
+                        + $" aActive={swap.AActive}");
+                }
                 if (!Active.IsGrounded && !Active.IsSlamming)
                     ActiveCombat.QueueAttack();
                 yield return null;
@@ -2208,3 +2328,4 @@ namespace Luo2.Gameplay2D
         }
     }
 }
+#endif

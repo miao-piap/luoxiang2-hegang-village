@@ -18,9 +18,58 @@ namespace Luo2.HotUpdate
     /// code cannot be hot-updated. Any failure (offline, GitHub
     /// slow/blocked, private repo, timeout) is silent: the game
     /// always starts on built-in content.
-    public class HotUpdateChecker : MonoBehaviour
+    public partial class HotUpdateChecker : MonoBehaviour
     {
         public HotUpdateConfig config;
+
+        public static HotUpdateChecker Instance { get; private set; }
+        /// Last emitted state ("checking", "ready", "ask-download",
+        /// "needs-new-binary", "downloading", "offline-local",
+        /// "local-only", "failed"); menu UI renders it bilingually.
+        public string State { get; private set; } = "";
+        public float Progress => _progress;
+        public bool Busy => _busy;
+        public bool HasUpdate =>
+            _prompt == Prompt.Content || _prompt == Prompt.Apk;
+        public string LatestVersion => _status;
+        public string AnnouncementEn =>
+            _manifest != null && !string.IsNullOrEmpty(_manifest.notesEn)
+                ? _manifest.notesEn : _releaseBody;
+        public string AnnouncementZh =>
+            _manifest != null && !string.IsNullOrEmpty(_manifest.notesZh)
+                ? _manifest.notesZh : _releaseBody;
+
+        void Emit(string state, float progress, float mb)
+        {
+            State = state;
+            OnState?.Invoke(state, progress, mb);
+        }
+
+        /// Menu UPDATE button: re-check on demand (also fetches
+        /// the announcement notes). Safe to call repeatedly.
+        public void CheckNow()
+        {
+            if (_busy || State == "checking") return;
+            if (config == null) config = HotUpdateConfig.CreateDefault();
+            if (_prompt != Prompt.Done) _prompt = Prompt.None;
+            StartCoroutine(Check());
+        }
+
+        /// Menu DOWNLOAD button: content pack in-game, APK via
+        /// browser (mirror route preferred for domestic players).
+        public void ApplyUpdate()
+        {
+            if (_busy) return;
+            if (_prompt == Prompt.Content && _manifest != null)
+                StartCoroutine(DownloadAndApply());
+            else if (_prompt == Prompt.Apk)
+            {
+                var c = Candidates(_apkUrl);
+                Application.OpenURL(c.Length > 1 ? c[1]
+                    : _apkUrl ?? config.LatestReleasePageUrl);
+                _prompt = Prompt.None;
+            }
+        }
 
         /// (state, progress01, downloadMegabytes) for HUD listeners.
         public event Action<string, float, float> OnState;
@@ -40,6 +89,7 @@ namespace Luo2.HotUpdate
         {
             public string tag_name;
             public string html_url;
+            public string body;
             public ReleaseAsset[] assets;
         }
 
@@ -60,6 +110,7 @@ namespace Luo2.HotUpdate
         string _zipUrl;
         string _apkUrl;
         string _status = "";
+        string _releaseBody = "";
         float _progress;
         bool _busy;
 
@@ -69,7 +120,7 @@ namespace Luo2.HotUpdate
             if (FindFirstObjectByType<HotUpdateChecker>() != null) return;
             var go = new GameObject("HotUpdateChecker");
             DontDestroyOnLoad(go);
-            go.AddComponent<HotUpdateChecker>();
+            Instance = go.AddComponent<HotUpdateChecker>();
         }
 
         void Start()
@@ -133,7 +184,7 @@ namespace Luo2.HotUpdate
 
         IEnumerator Check()
         {
-            OnState?.Invoke("checking", 0f, 0f);
+            Emit("checking", 0f, 0f);
             int timeout = Mathf.CeilToInt(config.catalogTimeoutSeconds);
 
             // 1) Preferred: GitHub API (also finds the APK asset).
@@ -154,6 +205,8 @@ namespace Luo2.HotUpdate
                 }
             }
 
+            if (release != null && !string.IsNullOrEmpty(release.body))
+                _releaseBody = release.body.Trim();
             string manifestUrl = null;
             if (release != null && release.assets != null)
             {
@@ -170,7 +223,7 @@ namespace Luo2.HotUpdate
                 {
                     _prompt = Prompt.Apk;
                     _status = tag;
-                    OnState?.Invoke("needs-new-binary", 1f, 0f);
+                    Emit("needs-new-binary", 1f, 0f);
                     OnReady?.Invoke(true);
                     yield break;
                 }
@@ -186,7 +239,7 @@ namespace Luo2.HotUpdate
 
             if (manifestUrl == null || _zipUrl == null)
             {
-                OnState?.Invoke("local-only", 1f, 0f);
+                Emit("local-only", 1f, 0f);
                 OnReady?.Invoke(true);
                 yield break;
             }
@@ -196,7 +249,7 @@ namespace Luo2.HotUpdate
                 b => manifestBytes = b);
             if (manifestBytes == null)
             {
-                OnState?.Invoke("offline-local", 1f, 0f);
+                Emit("offline-local", 1f, 0f);
                 OnReady?.Invoke(true);
                 yield break;
             }
@@ -216,11 +269,11 @@ namespace Luo2.HotUpdate
                 && !IsNewerVersion(_manifest.minAppVersion, Application.version))
             {
                 _prompt = Prompt.Content;
-                OnState?.Invoke("ask-download", 0f, _manifest.zipSize / (1024f * 1024f));
+                Emit("ask-download", 0f, _manifest.zipSize / (1024f * 1024f));
             }
             else
             {
-                OnState?.Invoke("ready", 1f, 0f);
+                Emit("ready", 1f, 0f);
             }
             OnReady?.Invoke(true);
         }
@@ -229,14 +282,14 @@ namespace Luo2.HotUpdate
         {
             _busy = true;
             _prompt = Prompt.None;
-            OnState?.Invoke("downloading", 0f, _manifest.zipSize / (1024f * 1024f));
+            Emit("downloading", 0f, _manifest.zipSize / (1024f * 1024f));
             byte[] zip = null;
             yield return Fetch(Candidates(_zipUrl), 120,
                 b => zip = b,
                 p =>
                 {
                     _progress = p;
-                    OnState?.Invoke("downloading", _progress,
+                    Emit("downloading", _progress,
                         _manifest.zipSize / (1024f * 1024f));
                 });
             if (zip == null)
@@ -275,12 +328,10 @@ namespace Luo2.HotUpdate
             }
             catch (Exception e) { Fail(e.Message); yield break; }
 
-            PlayerPrefs.SetInt(HotUpdateContent.VersionPlayerPrefsKey,
-                _manifest.contentVersion);
-            PlayerPrefs.Save();
+            SaveService.HotContentVersion = _manifest.contentVersion;
             _busy = false;
             _prompt = Prompt.Done;
-            OnState?.Invoke("ready", 1f, 0f);
+            Emit("ready", 1f, 0f);
             Debug.Log("[HotUpdate] content v" + _manifest.contentVersion + " applied");
         }
 
@@ -290,7 +341,7 @@ namespace Luo2.HotUpdate
             _prompt = Prompt.Failed;
             _status = message;
             Debug.LogWarning("[HotUpdate] " + message);
-            OnState?.Invoke("failed", 1f, 0f);
+            Emit("failed", 1f, 0f);
         }
 
         static string Sha256Hex(byte[] data)
@@ -311,73 +362,6 @@ namespace Luo2.HotUpdate
             if (string.IsNullOrEmpty(b)) return true;
             return Version.TryParse(a, out var va)
                 && Version.TryParse(b, out var vb) && va > vb;
-        }
-
-        // Minimal prompt: only on screen when an update exists.
-        // English first (default language), Chinese second.
-        void OnGUI()
-        {
-            if (_prompt == Prompt.None && !_busy) return;
-            float w = Mathf.Min(560f, Screen.width - 32f);
-            float h = 190f;
-            var rect = new Rect((Screen.width - w) / 2f, Screen.height - h - 24f, w, h);
-            GUI.Box(rect, GUIContent.none);
-            GUILayout.BeginArea(new Rect(rect.x + 16, rect.y + 12, w - 32, h - 24));
-
-            if (_busy)
-            {
-                GUILayout.Label("Downloading update… / 正在下载更新… "
-                    + Mathf.RoundToInt(_progress * 100f) + "%");
-            }
-            else if (_prompt == Prompt.Content)
-            {
-                float mb = _manifest.zipSize / (1024f * 1024f);
-                GUILayout.Label($"Update available ({mb:0.0} MB). "
-                    + "It applies on next launch.\n"
-                    + $"有新内容（{mb:0.0} MB），下载后下次启动生效。");
-                if (!string.IsNullOrEmpty(_manifest.notesEn))
-                    GUILayout.Label(_manifest.notesEn);
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Download / 下载", GUILayout.Height(44)))
-                    StartCoroutine(DownloadAndApply());
-                if (GUILayout.Button("Later / 以后再说", GUILayout.Height(44)))
-                    _prompt = Prompt.None;
-                GUILayout.EndHorizontal();
-            }
-            else if (_prompt == Prompt.Apk)
-            {
-                GUILayout.Label($"New version {_status} is available.\n"
-                    + $"有新版本 {_status}，需要下载安装包更新。");
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Download APK / 下载安装包", GUILayout.Height(44)))
-                {
-                    // Prefer a mirror route: direct github.com is
-                    // the slow/blocked path for domestic players.
-                    var apkCandidates = Candidates(_apkUrl);
-                    Application.OpenURL(apkCandidates.Length > 1
-                        ? apkCandidates[1]
-                        : _apkUrl ?? config.LatestReleasePageUrl);
-                    _prompt = Prompt.None;
-                }
-                if (GUILayout.Button("Later / 以后再说", GUILayout.Height(44)))
-                    _prompt = Prompt.None;
-                GUILayout.EndHorizontal();
-            }
-            else if (_prompt == Prompt.Done)
-            {
-                GUILayout.Label("Update downloaded. Restart the game to apply it.\n"
-                    + "更新已下载，重启游戏后生效。");
-                if (GUILayout.Button("OK", GUILayout.Height(44)))
-                    _prompt = Prompt.None;
-            }
-            else if (_prompt == Prompt.Failed)
-            {
-                GUILayout.Label("Update failed, playing built-in content.\n"
-                    + "更新失败，继续使用内置内容。");
-                if (GUILayout.Button("OK", GUILayout.Height(44)))
-                    _prompt = Prompt.None;
-            }
-            GUILayout.EndArea();
         }
     }
 }
