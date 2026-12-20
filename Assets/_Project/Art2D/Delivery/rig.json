@@ -1,0 +1,200 @@
+{
+ "character": "Delivery",
+ "source": "villager_delivery_idle.png",
+ "canvas": [
+  512,
+  512
+ ],
+ "parts": {
+  "legFarThigh": {
+   "file": "legFarThigh.png",
+   "pivot": [
+    292,
+    328
+   ],
+   "bbox": [
+    262,
+    315,
+    304,
+    423
+   ],
+   "order": 10,
+   "parent": "hips",
+   "pivotInCrop": [
+    30,
+    13
+   ]
+  },
+  "legFarShin": {
+   "file": "legFarShin.png",
+   "pivot": [
+    294,
+    416
+   ],
+   "bbox": [
+    264,
+    410,
+    334,
+    498
+   ],
+   "order": 11,
+   "parent": "legFarThigh",
+   "pivotInCrop": [
+    30,
+    6
+   ]
+  },
+  "armFar": {
+   "file": "armFar.png",
+   "pivot": [
+    228,
+    160
+   ],
+   "bbox": [
+    190,
+    145,
+    261,
+    333
+   ],
+   "order": 12,
+   "parent": "torso",
+   "pivotInCrop": [
+    38,
+    15
+   ]
+  },
+  "legNearThigh": {
+   "file": "legNearThigh.png",
+   "pivot": [
+    232,
+    328
+   ],
+   "bbox": [
+    205,
+    315,
+    267,
+    423
+   ],
+   "order": 20,
+   "parent": "hips",
+   "pivotInCrop": [
+    27,
+    13
+   ]
+  },
+  "legNearShin": {
+   "file": "legNearShin.png",
+   "pivot": [
+    234,
+    416
+   ],
+   "bbox": [
+    201,
+    410,
+    265,
+    512
+   ],
+   "order": 21,
+   "parent": "legNearThigh",
+   "pivotInCrop": [
+    33,
+    6
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    258,
+    320
+   ],
+   "bbox": [
+    120,
+    120,
+    325,
+    337
+   ],
+   "order": 30,
+   "parent": "hips",
+   "pivotInCrop": [
+    138,
+    200
+   ]
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    272,
+    140
+   ],
+   "bbox": [
+    220,
+    40,
+    321,
+    158
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    52,
+    100
+   ]
+  },
+  "armNearUpper": {
+   "file": "armNearUpper.png",
+   "pivot": [
+    300,
+    152
+   ],
+   "bbox": [
+    276,
+    138,
+    333,
+    229
+   ],
+   "order": 50,
+   "parent": "torso",
+   "pivotInCrop": [
+    24,
+    14
+   ]
+  },
+  "armNearFore": {
+   "file": "armNearFore.png",
+   "pivot": [
+    308,
+    200
+   ],
+   "bbox": [
+    290,
+    154,
+    374,
+    225
+   ],
+   "order": 51,
+   "parent": "armNearUpper",
+   "pivotInCrop": [
+    18,
+    46
+   ]
+  },
+  "weapon": {
+   "file": "weapon.png",
+   "pivot": [
+    356,
+    168
+   ],
+   "bbox": [
+    342,
+    141,
+    391,
+    183
+   ],
+   "order": 60,
+   "parent": "hand",
+   "pivotInCrop": [
+    14,
+    27
+   ]
+  }
+ }
+}

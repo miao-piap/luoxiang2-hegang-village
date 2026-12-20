@@ -1,0 +1,135 @@
+{
+ "canvas": [
+  256,
+  256
+ ],
+ "gripPivot": [
+  40,
+  128
+ ],
+ "ppu": 256,
+ "forward": "+X",
+ "idleLocalAngle": -55,
+ "weapons": [
+  {
+   "id": "hammer",
+   "name": "大锤",
+   "owner": "LuoXiang",
+   "unlockMin": 0.5,
+   "held": "Hammer.png",
+   "pickup": "Hammer_Pickup.png",
+   "hud": "Hammer_HUD.png",
+   "mechanic": "慢速重击/砸地范围/破盾破墙"
+  },
+  {
+   "id": "pipe",
+   "name": "钢管",
+   "owner": "LuoXiang",
+   "unlockMin": 4.8,
+   "held": "SteelPipe.png",
+   "pickup": "SteelPipe_Pickup.png",
+   "hud": "SteelPipe_HUD.png",
+   "mechanic": "中速横扫/长连击/强击退"
+  },
+  {
+   "id": "hoe",
+   "name": "锄头",
+   "owner": "LuoXiang",
+   "unlockMin": 11.3,
+   "held": "Hoe.png",
+   "pickup": "Hoe_Pickup.png",
+   "hud": "Hoe_HUD.png",
+   "mechanic": "长柄横扫"
+  },
+  {
+   "id": "pole",
+   "name": "扁担",
+   "owner": "LuoXiang",
+   "unlockMin": 12.4,
+   "held": "CarryingPole.png",
+   "pickup": "CarryingPole_Pickup.png",
+   "hud": "CarryingPole_HUD.png",
+   "mechanic": "更长横扫/强击退"
+  },
+  {
+   "id": "shotgun",
+   "name": "霰弹枪",
+   "owner": "LuoXiang",
+   "unlockMin": 12.9,
+   "held": "Shotgun.png",
+   "pickup": "Shotgun_Pickup.png",
+   "hud": "Shotgun_HUD.png",
+   "mechanic": "6弹丸散射/近距爆发/强后坐/慢射速"
+  },
+  {
+   "id": "chainsaw",
+   "name": "电锯",
+   "owner": "LuoXiang",
+   "unlockMin": 14.1,
+   "held": "Chainsaw.png",
+   "pickup": "Chainsaw_Pickup.png",
+   "hud": "Chainsaw_HUD.png",
+   "mechanic": "0.16s高速连切"
+  },
+  {
+   "id": "sign",
+   "name": "路牌",
+   "owner": "LuoXiang",
+   "unlockMin": 14.6,
+   "held": "RoadSign.png",
+   "pickup": "RoadSign_Pickup.png",
+   "hud": "RoadSign_HUD.png",
+   "mechanic": "大扇形/蓄力重砸/破盾最强"
+  },
+  {
+   "id": "wrench",
+   "name": "扳手",
+   "owner": "XiaWeisong",
+   "unlockMin": 2.3,
+   "held": "Wrench.png",
+   "pickup": "Wrench_Pickup.png",
+   "hud": "Wrench_HUD.png",
+   "mechanic": "投掷回旋/近身两用"
+  },
+  {
+   "id": "pistol",
+   "name": "手枪",
+   "owner": "XiaWeisong",
+   "unlockMin": 3.3,
+   "held": "Pistol.png",
+   "pickup": "Pistol_Pickup.png",
+   "hud": "Pistol_HUD.png",
+   "mechanic": "中速精准/射程9"
+  },
+  {
+   "id": "smg",
+   "name": "冲锋枪",
+   "owner": "XiaWeisong",
+   "unlockMin": 9.1,
+   "held": "SMG.png",
+   "pickup": "SMG_Pickup.png",
+   "hud": "SMG_HUD.png",
+   "mechanic": "0.11s连射/低单发"
+  },
+  {
+   "id": "screwdriver",
+   "name": "螺丝刀",
+   "owner": "XiaWeisong",
+   "unlockMin": 10.3,
+   "held": "Screwdriver.png",
+   "pickup": "Screwdriver_Pickup.png",
+   "hud": "Screwdriver_HUD.png",
+   "mechanic": "极快连刺/单点爆发"
+  },
+  {
+   "id": "nailgun",
+   "name": "射钉枪",
+   "owner": "XiaWeisong",
+   "unlockMin": 13.5,
+   "held": "NailGun.png",
+   "pickup": "NailGun_Pickup.png",
+   "hud": "NailGun_HUD.png",
+   "mechanic": "远程连射/钉住定身"
+  }
+ ]
+}

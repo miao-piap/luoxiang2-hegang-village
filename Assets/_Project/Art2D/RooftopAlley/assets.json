@@ -1,0 +1,236 @@
+[
+ {
+  "file": "bg_alley_dusk.png",
+  "size": [
+   2048,
+   1152
+  ],
+  "mode": "RGB",
+  "tileable": false
+ },
+ {
+  "file": "bg_rooftop_dusk.png",
+  "size": [
+   2048,
+   877
+  ],
+  "mode": "RGB",
+  "tileable": false
+ },
+ {
+  "file": "plat_alley_ground.png",
+  "size": [
+   760,
+   200
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_alley_ground_tile.png",
+  "size": [
+   760,
+   200
+  ],
+  "mode": "RGBA",
+  "tileable": true
+ },
+ {
+  "file": "plat_balcony_slab.png",
+  "size": [
+   773,
+   267
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_brick_ledge.png",
+  "size": [
+   771,
+   241
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_brick_ledge_tile.png",
+  "size": [
+   771,
+   241
+  ],
+  "mode": "RGBA",
+  "tileable": true
+ },
+ {
+  "file": "plat_fire_escape_grate.png",
+  "size": [
+   770,
+   218
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_metal_awning_roof.png",
+  "size": [
+   790,
+   192
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_rooftop_floor.png",
+  "size": [
+   770,
+   230
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_rooftop_floor_tile.png",
+  "size": [
+   770,
+   230
+  ],
+  "mode": "RGBA",
+  "tileable": true
+ },
+ {
+  "file": "plat_rooftop_parapet.png",
+  "size": [
+   774,
+   259
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "plat_rooftop_parapet_tile.png",
+  "size": [
+   774,
+   259
+  ],
+  "mode": "RGBA",
+  "tileable": true
+ },
+ {
+  "file": "plat_scaffold_plank.png",
+  "size": [
+   772,
+   212
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_ac_unit.png",
+  "size": [
+   289,
+   262
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_antenna.png",
+  "size": [
+   323,
+   438
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_awning_striped.png",
+  "size": [
+   492,
+   255
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_balcony.png",
+  "size": [
+   380,
+   292
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_clothesline.png",
+  "size": [
+   434,
+   383
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_crates.png",
+  "size": [
+   324,
+   260
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_drain_pipe.png",
+  "size": [
+   140,
+   483
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_flower_pots.png",
+  "size": [
+   398,
+   351
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_scaffold_tower.png",
+  "size": [
+   321,
+   440
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_sign_blank.png",
+  "size": [
+   416,
+   295
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_stairs_metal.png",
+  "size": [
+   399,
+   422
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ },
+ {
+  "file": "prop_water_tank.png",
+  "size": [
+   284,
+   440
+  ],
+  "mode": "RGBA",
+  "tileable": false
+ }
+]

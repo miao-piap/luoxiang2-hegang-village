@@ -1,0 +1,283 @@
+{
+ "character": "ParcelThrower",
+ "source": "villager_delivery_idle.png",
+ "canvas": [
+  512,
+  512
+ ],
+ "parts": {
+  "legFarThigh": {
+   "file": "legFarThigh.png",
+   "pivot": [
+    276,
+    332
+   ],
+   "bbox": [
+    236,
+    309,
+    298,
+    437
+   ],
+   "order": 10,
+   "parent": "hips",
+   "pivotInCrop": [
+    40,
+    23
+   ],
+   "size": [
+    62,
+    128
+   ]
+  },
+  "legFarShin": {
+   "file": "legFarShin.png",
+   "pivot": [
+    278,
+    420
+   ],
+   "bbox": [
+    238,
+    404,
+    318,
+    502
+   ],
+   "order": 11,
+   "parent": "legFarThigh",
+   "pivotInCrop": [
+    40,
+    16
+   ],
+   "size": [
+    80,
+    98
+   ]
+  },
+  "armFar": {
+   "file": "armFar.png",
+   "pivot": [
+    228,
+    160
+   ],
+   "bbox": [
+    180,
+    135,
+    271,
+    343
+   ],
+   "order": 12,
+   "parent": "torso",
+   "pivotInCrop": [
+    48,
+    25
+   ],
+   "size": [
+    91,
+    208
+   ]
+  },
+  "legNearThigh": {
+   "file": "legNearThigh.png",
+   "pivot": [
+    232,
+    328
+   ],
+   "bbox": [
+    200,
+    305,
+    277,
+    433
+   ],
+   "order": 20,
+   "parent": "hips",
+   "pivotInCrop": [
+    32,
+    23
+   ],
+   "size": [
+    77,
+    128
+   ]
+  },
+  "legNearShin": {
+   "file": "legNearShin.png",
+   "pivot": [
+    234,
+    416
+   ],
+   "bbox": [
+    201,
+    400,
+    275,
+    512
+   ],
+   "order": 21,
+   "parent": "legNearThigh",
+   "pivotInCrop": [
+    33,
+    16
+   ],
+   "size": [
+    74,
+    112
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    258,
+    320
+   ],
+   "bbox": [
+    120,
+    110,
+    335,
+    347
+   ],
+   "order": 30,
+   "parent": "hips",
+   "pivotInCrop": [
+    138,
+    210
+   ],
+   "size": [
+    215,
+    237
+   ]
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    272,
+    140
+   ],
+   "bbox": [
+    210,
+    40,
+    321,
+    168
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    62,
+    100
+   ],
+   "size": [
+    111,
+    128
+   ]
+  },
+  "armNearUpper": {
+   "file": "armNearUpper.png",
+   "pivot": [
+    300,
+    152
+   ],
+   "bbox": [
+    266,
+    128,
+    343,
+    239
+   ],
+   "order": 50,
+   "parent": "torso",
+   "pivotInCrop": [
+    34,
+    24
+   ],
+   "size": [
+    77,
+    111
+   ]
+  },
+  "armNearFore": {
+   "file": "armNearFore.png",
+   "pivot": [
+    308,
+    200
+   ],
+   "bbox": [
+    280,
+    146,
+    382,
+    235
+   ],
+   "order": 51,
+   "parent": "armNearUpper",
+   "pivotInCrop": [
+    28,
+    54
+   ],
+   "size": [
+    102,
+    89
+   ]
+  },
+  "weapon": {
+   "file": "weapon.png",
+   "pivot": [
+    356,
+    168
+   ],
+   "bbox": [
+    342,
+    141,
+    391,
+    181
+   ],
+   "order": 60,
+   "parent": "hand",
+   "pivotInCrop": [
+    14,
+    27
+   ],
+   "size": [
+    49,
+    40
+   ]
+  }
+ },
+ "layeredPipeline": {
+  "version": 1,
+  "neutralPose": true,
+  "sharedCanvas": [
+   512,
+   512
+  ],
+  "hiddenAreasPainted": true,
+  "weaponSeparate": true,
+  "drawOrder": "back-to-front by part order",
+  "note": "Parts extend under neighbours with rounded joint caps; far limbs shaded. Live Art2D/<Char> untouched."
+ },
+ "roster": {
+  "id": "ParcelThrower",
+  "nameZh": "快递分拣员",
+  "nameEn": "Parcel Thrower",
+  "chapter": 2,
+  "template": "Delivery",
+  "scale": 1.0,
+  "prop": "parcel",
+  "mechanic": "bouncing_parcel",
+  "telegraph": "Yellow",
+  "hp": 85,
+  "poise": 26,
+  "speed": 1.9,
+  "damage": 9,
+  "range": 4.6,
+  "windup": 0.6,
+  "cooldown": 2.1,
+  "controlled": "white eyes + copper bell (template art)"
+ },
+ "samplePipeline": {
+  "version": 2,
+  "farLegOffset": [
+   -16,
+   4
+  ],
+  "outlinePx": 3,
+  "dilationPx": 8,
+  "farValDrop": 0.2,
+  "farSatDrop": 0.15,
+  "contactShadow": "contact_shadow.png"
+ }
+}

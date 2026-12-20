@@ -1,0 +1,283 @@
+{
+ "character": "AcRepairTech",
+ "source": "villager_cleaner_idle.png",
+ "canvas": [
+  512,
+  512
+ ],
+ "parts": {
+  "legFarThigh": {
+   "file": "legFarThigh.png",
+   "pivot": [
+    246,
+    309
+   ],
+   "bbox": [
+    206,
+    286,
+    289,
+    417
+   ],
+   "order": 10,
+   "parent": "hips",
+   "pivotInCrop": [
+    40,
+    23
+   ],
+   "size": [
+    83,
+    131
+   ]
+  },
+  "legFarShin": {
+   "file": "legFarShin.png",
+   "pivot": [
+    248,
+    401
+   ],
+   "bbox": [
+    210,
+    386,
+    295,
+    502
+   ],
+   "order": 11,
+   "parent": "legFarThigh",
+   "pivotInCrop": [
+    38,
+    15
+   ],
+   "size": [
+    85,
+    116
+   ]
+  },
+  "armFar": {
+   "file": "armFar.png",
+   "pivot": [
+    270,
+    152
+   ],
+   "bbox": [
+    242,
+    130,
+    296,
+    358
+   ],
+   "order": 12,
+   "parent": "torso",
+   "pivotInCrop": [
+    28,
+    22
+   ],
+   "size": [
+    54,
+    228
+   ]
+  },
+  "legNearThigh": {
+   "file": "legNearThigh.png",
+   "pivot": [
+    200,
+    308
+   ],
+   "bbox": [
+    163,
+    285,
+    247,
+    416
+   ],
+   "order": 20,
+   "parent": "hips",
+   "pivotInCrop": [
+    37,
+    23
+   ],
+   "size": [
+    84,
+    131
+   ]
+  },
+  "legNearShin": {
+   "file": "legNearShin.png",
+   "pivot": [
+    200,
+    400
+   ],
+   "bbox": [
+    157,
+    385,
+    247,
+    512
+   ],
+   "order": 21,
+   "parent": "legNearThigh",
+   "pivotInCrop": [
+    43,
+    15
+   ],
+   "size": [
+    90,
+    127
+   ]
+  },
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    230,
+    295
+   ],
+   "bbox": [
+    147,
+    118,
+    298,
+    319
+   ],
+   "order": 30,
+   "parent": "hips",
+   "pivotInCrop": [
+    83,
+    177
+   ],
+   "size": [
+    151,
+    201
+   ]
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    238,
+    132
+   ],
+   "bbox": [
+    182,
+    37,
+    288,
+    157
+   ],
+   "order": 40,
+   "parent": "torso",
+   "pivotInCrop": [
+    56,
+    95
+   ],
+   "size": [
+    106,
+    120
+   ]
+  },
+  "armNearUpper": {
+   "file": "armNearUpper.png",
+   "pivot": [
+    188,
+    150
+   ],
+   "bbox": [
+    148,
+    120,
+    223,
+    249
+   ],
+   "order": 50,
+   "parent": "torso",
+   "pivotInCrop": [
+    40,
+    30
+   ],
+   "size": [
+    75,
+    129
+   ]
+  },
+  "armNearFore": {
+   "file": "armNearFore.png",
+   "pivot": [
+    174,
+    220
+   ],
+   "bbox": [
+    144,
+    180,
+    259,
+    253
+   ],
+   "order": 51,
+   "parent": "armNearUpper",
+   "pivotInCrop": [
+    30,
+    40
+   ],
+   "size": [
+    115,
+    73
+   ]
+  },
+  "weapon": {
+   "file": "weapon.png",
+   "pivot": [
+    224,
+    208
+   ],
+   "bbox": [
+    171,
+    109,
+    362,
+    503
+   ],
+   "order": 60,
+   "parent": "hand",
+   "pivotInCrop": [
+    53,
+    99
+   ],
+   "size": [
+    191,
+    394
+   ]
+  }
+ },
+ "layeredPipeline": {
+  "version": 1,
+  "neutralPose": true,
+  "sharedCanvas": [
+   512,
+   512
+  ],
+  "hiddenAreasPainted": true,
+  "weaponSeparate": true,
+  "drawOrder": "back-to-front by part order",
+  "note": "Parts extend under neighbours with rounded joint caps; far limbs shaded. Live Art2D/<Char> untouched."
+ },
+ "roster": {
+  "id": "AcRepairTech",
+  "nameZh": "空调维修工",
+  "nameEn": "AC Repair Tech",
+  "chapter": 2,
+  "template": "Cleaner",
+  "scale": 1.0,
+  "prop": "fanunit",
+  "mechanic": "fan_gust_push",
+  "telegraph": "Yellow",
+  "hp": 95,
+  "poise": 34,
+  "speed": 1.4,
+  "damage": 6,
+  "range": 3.4,
+  "windup": 0.7,
+  "cooldown": 2.6,
+  "controlled": "white eyes + copper bell (template art)"
+ },
+ "samplePipeline": {
+  "version": 2,
+  "farLegOffset": [
+   -16,
+   1
+  ],
+  "outlinePx": 3,
+  "dilationPx": 8,
+  "farValDrop": 0.2,
+  "farSatDrop": 0.15,
+  "contactShadow": "contact_shadow.png"
+ }
+}
