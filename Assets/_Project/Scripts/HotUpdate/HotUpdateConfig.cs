@@ -2,45 +2,64 @@ using UnityEngine;
 
 namespace Luo2.HotUpdate
 {
-    /// Hot-update settings. The remote load path is baked into the
-    /// shipped build's Addressables catalog and CANNOT change after
-    /// release, so it is version-gated (v1) from day one: a future
-    /// binary with incompatible code points at v2 instead of
-    /// corrupting v1 clients. See Docs/HOT-UPDATE-GITHUB.md.
+    /// Built-in hot-update settings (GitHub Releases as the server).
+    ///
+    /// How it works, end to end:
+    ///   1. On startup HotUpdateChecker asks GitHub for the latest
+    ///      release of <see cref="githubRepo"/>.
+    ///   2. The release carries three assets:
+    ///        hotupdate.json  - manifest (content version, zip hash)
+    ///        hotupdate.zip   - content pack (text / images / audio)
+    ///        *.apk           - full install package for code changes
+    ///   3. If the manifest's contentVersion is newer than the one
+    ///      stored on the device, the player is offered the zip.
+    ///      It is downloaded, SHA-256 verified, unzipped into
+    ///      persistentDataPath/hotupdate/content/ and read through
+    ///      HotUpdateContent from the next launch on.
+    ///   4. If the release tag is a newer app version, the player is
+    ///      offered the APK download instead (code cannot hot-update).
+    ///
+    /// IMPORTANT: the repository must be PUBLIC. Release assets of a
+    /// private repo need an auth token, and a token must never ship
+    /// inside the game. Any failure (offline, GitHub unreachable,
+    /// timeout) silently falls back to the built-in content: the
+    /// game always starts. See Docs/HOT-UPDATE-GITHUB.md.
     [CreateAssetMenu(menuName = "Luo2/Hot Update Config", fileName = "HotUpdateConfig")]
     public class HotUpdateConfig : ScriptableObject
     {
-        [Header("GitHub hosting (fill in before first release build)")]
-        [Tooltip("Public repo that will host ServerData/. Must be public: " +
-                 "raw/Pages URLs of a private repo need a token, and a " +
-                 "token must never ship inside the game.")]
+        [Header("GitHub hosting (baked into the shipped build)")]
+        [Tooltip("Repository owner. Changing this after release " +
+                 "strands already-installed copies on the old repo.")]
         public string githubOwner = "miao-piap";
-        public string githubRepo = "luoxiang2-content"; // TODO: confirm name at upload time
-        [Tooltip("Branch served by raw.githubusercontent.com / GitHub Pages.")]
-        public string branch = "main";
-        [Tooltip("Content generation. Bump only with a new binary release.")]
-        public string contentVersion = "v1";
+        [Tooltip("Public repository whose Releases host hotupdate.json, " +
+                 "hotupdate.zip and the APK.")]
+        public string githubRepo = "luoxiang2-hegang-village";
 
         [Header("Behaviour")]
-        [Tooltip("Check on startup, but never block entering the game: " +
-                 "chapter 1 is fully local and playable offline.")]
+        [Tooltip("Check on startup, but never block entering the game.")]
         public bool checkOnStartup = true;
-        [Tooltip("Seconds to wait for the catalog before giving up and " +
-                 "playing the local version (GitHub can be slow).")]
+        [Tooltip("Seconds to wait for GitHub before giving up and " +
+                 "playing the built-in content (GitHub can be slow).")]
         public float catalogTimeoutSeconds = 8f;
-        [Tooltip("Ask before downloading more than this many MB " +
-                 "(icon prompt in HUD, no floating text).")]
-        public float askAboveMegabytes = 20f;
+        [Tooltip("Content version baked into this build. A downloaded " +
+                 "pack only replaces it when strictly newer.")]
+        public int builtInContentVersion = 1;
 
-        /// e.g. https://raw.githubusercontent.com/miao-piap/luoxiang2-content/main/ServerData/v1
-        /// Addressables appends /[BuildTarget] via the profile's
-        /// RemoteLoadPath; keep the two in sync (see doc).
-        public string RemoteBaseUrl =>
-            $"https://raw.githubusercontent.com/{githubOwner}/{githubRepo}/{branch}/ServerData/{contentVersion}";
+        /// GitHub API endpoint for the newest release.
+        public string LatestReleaseApiUrl =>
+            $"https://api.github.com/repos/{githubOwner}/{githubRepo}/releases/latest";
 
-        /// Small version manifest checked before the catalog, so a
-        /// too-old binary can be told to reinstall instead of
-        /// downloading content it cannot load.
-        public string VersionManifestUrl => RemoteBaseUrl + "/version.json";
+        /// Human page for the newest release (APK download fallback).
+        public string LatestReleasePageUrl =>
+            $"https://github.com/{githubOwner}/{githubRepo}/releases/latest";
+
+        /// Shared default so the checker works with no scene wiring:
+        /// no config asset has to exist in the scene or Resources.
+        public static HotUpdateConfig CreateDefault()
+        {
+            var cfg = CreateInstance<HotUpdateConfig>();
+            cfg.hideFlags = HideFlags.HideAndDontSave;
+            return cfg;
+        }
     }
 }
